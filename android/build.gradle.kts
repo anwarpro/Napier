@@ -1,24 +1,18 @@
-import dependencies.Dep
-import dependencies.Versions
-
 plugins {
-    id("com.android.application")
-    kotlin("android")
-
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 android {
-    compileSdk = Versions.compileSdkVersion
-    buildToolsVersion = Versions.buildToolsVersion
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    namespace = "io.github.aakira.napier.sample"
 
     defaultConfig {
-        namespace = "io.github.aakira.napier.sample"
-        minSdk = Versions.minSdkVersion
-        targetSdk = Versions.targetSdkVersion
-        versionCode = Versions.androidVersionCode
-        versionName = Versions.androidVersionName
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {
@@ -31,8 +25,8 @@ android {
         }
     }
 
-    packagingOptions {
-        exclude("META-INF/kotlinx-coroutines-core.kotlin_module")
+    packaging {
+        resources.excludes += "META-INF/kotlinx-coroutines-core.kotlin_module"
     }
 
     buildFeatures {
@@ -41,24 +35,19 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility(JavaVersion.VERSION_17)
-        targetCompatibility(JavaVersion.VERSION_17)
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
 }
 
 dependencies {
     implementation(project(":napier"))
     implementation(project(":mpp-sample"))
-    // write the below in your project, instead of above
-    // implementation "io.github.aakira:napier:[version name]"
 
-    implementation(Dep.Kotlin.jvm)
-    implementation(Dep.Coroutines.core)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.constraintlayout)
 
-    implementation(Dep.Android.appCompat)
-    implementation(Dep.Android.constraintLayout)
-
-    // for crashlytics sample
-    implementation(platform(Dep.Firebase.platform))
-    implementation(Dep.Firebase.crashlytics)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics.ktx)
 }

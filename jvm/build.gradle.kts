@@ -1,15 +1,11 @@
-import dependencies.Dep
-
 plugins {
-    kotlin("jvm")
+    alias(libs.plugins.kotlin.jvm)
 }
 
 dependencies {
     implementation(project(":napier"))
     implementation(project(":mpp-sample"))
-
-    implementation(Dep.Kotlin.jvm)
-    implementation(Dep.Coroutines.core)
+    implementation(libs.kotlinx.coroutines.core)
 }
 
 val jar by tasks.getting(Jar::class) {

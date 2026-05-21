@@ -1,162 +1,57 @@
-import dependencies.Dep
-import dependencies.Versions
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.Framework
-import org.jetbrains.kotlin.gradle.targets.js.yarn.yarn
 
 plugins {
-    kotlin("multiplatform")
-    id("com.android.library")
-    kotlin("native.cocoapods")
+    alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    id("org.jetbrains.kotlin.native.cocoapods")
 }
 
 version = "1.0.0"
 
-yarn.lockFileDirectory = file("kotlin-js-store")
-
 kotlin {
-    androidTarget()
+    androidLibrary {
+        namespace = "io.github.aakira.napier.mppsample"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+        }
+    }
+
     js {
         browser()
     }
+
     jvm()
 
-    // darwin
-    if (ideaActive.not()) {
-        // intel
-        macosX64()
-        iosX64()
-        watchosX64()
+    // Apple targets
+    iosX64()
+    iosArm64()
+    iosSimulatorArm64()
+    macosX64()
+    macosArm64()
+    watchosX64()
+    watchosSimulatorArm64()
 
-        // apple silicon
-        macosArm64()
-        iosSimulatorArm64()
-        watchosSimulatorArm64()
-    } else {
-        if (isAppleSilicon) {
-            // apple silicon
-            macosArm64()
-            iosSimulatorArm64()
-            watchosSimulatorArm64()
-        } else {
-            // intel
-            macosX64()
-            iosX64()
-            watchosX64()
-        }
-    }
     targets.withType<KotlinNativeTarget> {
         binaries.withType<Framework> {
             export(project(":napier"))
         }
     }
+
     sourceSets {
-        val commonMain by getting {
-            dependencies {
-                implementation(Dep.Kotlin.common)
-                implementation(Dep.Coroutines.core)
-
-                implementation(project(":napier"))
-                api(project(":napier"))
-            }
-        }
-        val androidMain by getting {
-            dependencies {
-                implementation(Dep.Kotlin.jvm)
-            }
-        }
-        val jsMain by getting {
-            dependencies {
-                implementation(Dep.Kotlin.js)
-            }
-        }
-        val jvmMain by getting {
-            dependencies {
-                implementation(Dep.Kotlin.jvm)
-            }
-        }
-
-        // darwin
-        val darwinMain by creating {
-            dependsOn(commonMain)
-        }
-        // darwin
-        if (ideaActive.not()) {
-            // intel
-            val macosX64Main by getting {
-                dependsOn(darwinMain)
-            }
-            val iosX64Main by getting {
-                dependsOn(darwinMain)
-            }
-            val watchosX64Main by getting {
-                dependsOn(darwinMain)
-            }
-
-            // apple silicon
-            val macosArm64Main by getting {
-                dependsOn(darwinMain)
-            }
-            val iosSimulatorArm64Main by getting {
-                dependsOn(darwinMain)
-            }
-            val watchosSimulatorArm64Main by getting {
-                dependsOn(darwinMain)
-            }
-        } else {
-            if (isAppleSilicon) {
-                // apple silicon
-                val macosArm64Main by getting {
-                    dependsOn(darwinMain)
-                }
-                val iosSimulatorArm64Main by getting {
-                    dependsOn(darwinMain)
-                }
-                val watchosSimulatorArm64Main by getting {
-                    dependsOn(darwinMain)
-                }
-            } else {
-                // intel
-                val macosX64Main by getting {
-                    dependsOn(darwinMain)
-                }
-                val iosX64Main by getting {
-                    dependsOn(darwinMain)
-                }
-                val watchosX64Main by getting {
-                    dependsOn(darwinMain)
-                }
-            }
+        commonMain.dependencies {
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(project(":napier"))
+            api(project(":napier"))
         }
     }
 
     cocoapods {
         summary = "CocoaPods library"
         homepage = "https://github.com/AAkira/Napier"
-    }
-}
-
-android {
-    compileSdk = Versions.compileSdkVersion
-    buildToolsVersion = Versions.buildToolsVersion
-
-    defaultConfig {
-        namespace = "io.github.aakira.napier.mppsample"
-        minSdk = Versions.minSdkVersion
-    }
-
-    lint {
-        targetSdk = Versions.targetSdkVersion
-    }
-
-    sourceSets {
-        getByName("main") {
-            manifest.srcFile("src/androidMain/AndroidManifest.xml")
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        ios.deploymentTarget = "14.0"
     }
 }
