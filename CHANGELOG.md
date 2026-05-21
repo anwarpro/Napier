@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/anwarpro/Napier/compare/v3.0.0...v3.0.1) (2026-05-21)
+
+
+### Bug Fixes
+
+* rename napier-version to napier in version catalog to fix accessor generation ([48ce75e](https://github.com/anwarpro/Napier/commit/48ce75ea63fa4a72f4a0ee4ca5bdd03a3b978284))
+
 ## [3.0.0](https://github.com/anwarpro/Napier/compare/v2.7.1...v3.0.0) (2026-05-21)
 
 
