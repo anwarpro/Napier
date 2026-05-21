@@ -39,7 +39,6 @@ uses the `java.util.logging.Logger`
 * common sample code
 
 ```kotlin
-
 class Sample {
 
     fun hello(): String {
@@ -73,110 +72,82 @@ class Sample {
 
 ### Repository
 
-You can download this library from MavenCentral or jCenter repository.
+Available on Maven Central.
 
-* Maven central
-
-You can download this from `1.4.1`.  
-Package name is `io.github.aakira`
-
-```groovy
+```kotlin
 repositories {
     mavenCentral()
 }
 ```
 
-* jCenter
-
-You can download this until `1.4.1`.  
-Package name is `com.github.aakira`
-
-```groovy
-repositories {
-    jCenter()
-}
-```
-
 ### Version
 
-Set the version name in your build.gradle
+[![Maven Central](https://img.shields.io/maven-central/v/com.helloanwar/napier.svg)](https://central.sonatype.com/artifact/com.helloanwar/napier)
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.aakira/napier/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.aakira/napier)
+Latest version: **3.0.1**
 
-`def napierVersion = "[latest version]"`
+### Version catalog (recommended)
 
-### Common
+Add to `gradle/libs.versions.toml`:
 
-Add the dependency to your commonMain dependencies
+```toml
+[versions]
+napier = "3.0.1"
 
-* groovy
+[libraries]
+napier = { module = "com.helloanwar:napier", version.ref = "napier" }
+```
 
-```groovy
-sourceSets {
-    commonMain {
-        dependencies {
-            // ...
-            implementation "io.github.aakira:napier:$napierVersion"
+### Common (KMP)
+
+Add the dependency to your `commonMain` source set:
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.napier)
         }
     }
 }
 ```
 
-* kts
+Or without version catalog:
 
 ```kotlin
-sourceSets {
-    val commonMain by getting {
-        dependencies {
-            implementation("io.github.aakira:napier:$napierVersion")
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("com.helloanwar:napier:3.0.1")
         }
     }
+}
+```
+
+### Android only
+
+```kotlin
+dependencies {
+    implementation("com.helloanwar:napier:3.0.1")
 }
 ```
 
 ## Usage
 
-### How to use
-
-### Common module
-
-```kotlin
-
-// verbose log
-Napier.v("Hello napier")
-Napier.v { "Hello napier" }
-
-// you can set a tag for each log
-Napier.d("optional tag", tag = "your tag")
-Napier.d(tag = "your tag") { "optional tag" }
-
-try {
-    ...
-} catch (e: Exception) {
-    // you can set the throwable
-    Napier.e("Napier Error", e)
-    Napier.e(e) { "Napier Error" }
-}
-
-// you can also use top-level function
-log { "top-level" }
-log(tag = "your tag") { "top-level" }
-
-```
-
 ### Initialize
 
-You must initialize the Napier in your module.
+You must initialize Napier once per platform before logging.
 
 #### Android
 
 ```kotlin
+// In Application.onCreate()
 Napier.base(DebugAntilog())
 ```
 
 #### iOS
 
-* Write initialize code in your kotlin mpp project.
+Write an initializer in your shared Kotlin module:
 
 ```kotlin
 fun debugBuild() {
@@ -184,13 +155,34 @@ fun debugBuild() {
 }
 ```
 
-|argument|type|description| |-|-| |coroutinesSuffix|Boolean|Added `[async]` label at the end, if it is called from
-suspend functions|
-
-* Call initialize code from ios project.
+Call it from your Swift `AppDelegate`:
 
 ```swift
 NapierProxyKt.debugBuild()
+```
+
+### Logging in common code
+
+```kotlin
+// verbose
+Napier.v("Hello napier")
+Napier.v { "Hello napier" }
+
+// with a custom tag
+Napier.d("optional tag", tag = "your tag")
+Napier.d(tag = "your tag") { "optional tag" }
+
+// with a throwable
+try {
+    ...
+} catch (e: Exception) {
+    Napier.e("Napier Error", e)
+    Napier.e(e) { "Napier Error" }
+}
+
+// top-level function
+log { "top-level" }
+log(tag = "your tag") { "top-level" }
 ```
 
 ### Clear antilog
@@ -201,108 +193,48 @@ Napier.takeLogarithm()
 
 ## Log level
 
-| Platform | Sample       |
-|:---------|:-------------|
-| VERBOSE  | Napier.v()   |
-| DEBUG    | Napier.d()   |
-| INFO     | Napier.i()   |
-| WARNING  | Napier.w()   |
-| ERROR    | Napier.e()   |
-| ASSERT   | Napier.wtf() |
-
-## Run background thread
-
-You can use this library on the background thread on iOS
-using [Kotlin.coroutines](https://github.com/Kotlin/kotlinx.coroutines) as native-mt.
-
-* Define scope
-
-```kotlin
-internal val mainScope = SharedScope(Dispatchers.Main)
-
-internal val backgroundScope = SharedScope(Dispatchers.Default)
-
-internal class SharedScope(private val context: CoroutineContext) : CoroutineScope {
-    private val job = Job()
-    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-        println("[Coroutine Exception] $throwable")
-    }
-
-    override val coroutineContext: CoroutineContext
-        get() = context + job + exceptionHandler
-}
-```
-
-* Usage
-
-```kotlin
-backgroundScope.launch {
-    suspendFunction()
-}
-```
+| Level   | Method       |
+|:--------|:-------------|
+| VERBOSE | Napier.v()   |
+| DEBUG   | Napier.d()   |
+| INFO    | Napier.i()   |
+| WARNING | Napier.w()   |
+| ERROR   | Napier.e()   |
+| ASSERT  | Napier.wtf() |
 
 ## Advancement
 
-You can inject custom `Antilog`.  
-So, you should change Antilogs in debug build or release build.
+You can inject a custom `Antilog` to change behavior between debug and release builds.
 
 ### Crashlytics
 
-Crashlytics AntiLog samples
-
-Sample projects use the Firebase Crashlytics.  
-You must set authentication files to `android/google-services.json` and `ios/Napier/GoogleService-Info.plist`.
-
-Check the firebase document. [[Android](https://firebase.google.com/docs/android/setup),
-[iOS](https://firebase.google.com/docs/ios/setup)]
-
-* [Android](https://github.com/AAkira/Napier/blob/master/android/src/main/java/com/github/aakira/napier/sample/CrashlyticsAntilog.kt)
-
-Write this in your application class.
+Write this in your `Application` class:
 
 ```kotlin
 if (BuildConfig.DEBUG) {
-    // Debug build
-
-    // disable firebase crashlytics
     FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false)
-    // init napier
     Napier.base(DebugAntilog())
 } else {
-    // Others(Release build)
-
-    // enable firebase crashlytics
     FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
-    // init napier
     Napier.base(CrashlyticsAntilog(this))
 }
 ```
 
-* [iOS](https://github.com/AAkira/Napier/blob/master/mpp-sample/src/iosMain/kotlin/com/github/aakira/napier/CrashlyticsAntilog.kt)
-
-Write this in your AppDelegate.
+Write this in your `AppDelegate`:
 
 ```swift
 #if DEBUG
-// Debug build
-
-// init napier
 NapierProxyKt.debugBuild()
-
 #else
-// Others(Release build)
-
-// init firebase crashlytics
 FirebaseApp.configure()
-
-// init napier
 NapierProxyKt.releaseBuild(antilog: CrashlyticsAntilog(
     crashlyticsAddLog: { priority, tag, message in
         Crashlytics.crashlytics().log("\(String(describing: tag)): \(String(describing: message))")
-},
+    },
     crashlyticsSendLog: { throwable in
         Crashlytics.crashlytics().record(error: throwable)
-}))
+    }
+))
 #endif
 ```
 
@@ -326,12 +258,7 @@ limitations under the License.
 
 ## Credit
 
-This library is inspired by [Timber](https://github.com/JakeWharton/timber).  
-I recommend using it if it supports kotlin multiplatform project.😜
-
-Thanks for advice.  
-[@horita-yuya](https://github.com/horita-yuya),
-[@terachanple](https://github.com/terachanple)
+This library is inspired by [Timber](https://github.com/JakeWharton/timber).
 
 [logo]: arts/logo.jpg
 
